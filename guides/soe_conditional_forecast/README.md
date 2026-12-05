@@ -231,7 +231,7 @@ yf_gfc(:, 4) = data(97:104, 4);           % the premium in 2008Q1-2009Q4
 
 The loop of Step 2 then runs with `yf_gfc` in place of `yf_scen`. The other US variables stay at
 their baseline, so the stress test again isolates the premium. In the data, US GDP growth was
-negative in four of these eight quarters, and the federal funds rate fell from 3.18 to 0.12
+negative in five of these eight quarters, and the federal funds rate fell from 3.18 to 0.12
 percent.
 
 After a year, the Australian dollar depreciates by 19.47 log points in the true model. The

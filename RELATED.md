@@ -3,8 +3,10 @@
 Every core function of this repository has a Python twin in bvar-toolkit-python. Many of the
 models can also be estimated in R and Python with the code of the book *Bayesian
 Macroeconometrics: Methods and Applications* (Chapman & Hall/CRC, 2027). Four of the models of
-[Chan (2020a)](CITING.md#chan-2020a) are also in the R package `bvars`, and the precision
-sampler of Chan and Jeliazkov (2009) is a MATLAB function in statespace-toolkit.
+[Chan (2020a)](CITING.md#chan-2020a) are also in the R package `bvars`. The asymmetric conjugate
+prior of [Chan (2022)](CITING.md#chan-2022) is in the R package `acpbvar` and in MATLAB code that
+adds the pandemic priors of Cascaldi-Garcia (2022). The precision sampler of Chan and Jeliazkov
+(2009) is a MATLAB function in statespace-toolkit.
 
 ## The Python Version bvar-toolkit-python
 
@@ -60,6 +62,33 @@ BVAR-t-CSV. The moving average errors of models 4 and 6 to 8 are not in the desc
 package also computes density forecasts and forecast error variance decompositions, and it
 shares its objects and workflow with `bsvars`, `bsvarSIGNs` and `bpvars`; see
 [bsvars.org/bvars](https://bsvars.org/bvars/).
+
+## The R Package acpbvar
+
+[`acpbvar`](https://cran.r-project.org/package=acpbvar), by Federica Ursillo, is on CRAN. It
+estimates a structural VAR under the asymmetric conjugate prior of Chan (2022). As in
+`bvar.priors.acp_stru` and `acp_redu`, the prior can be elicited on the structural or the
+reduced form. Like `bvar.priors.acp_opt_kappa`, the package chooses the own-lag and cross-lag
+shrinkage hyperparameters by maximizing the closed-form marginal likelihood. It draws from the
+posterior equation by equation. It identifies shocks by sign restrictions on the impulse
+responses, with the algorithm of Rubio-Ramírez, Waggoner and Zha (2010). One of its vignettes
+identifies the monetary policy shock of Uhlig (2005), as ex12 does here. It has no forecasting
+functions. The source code is at
+[github.com/ursillofederica/acpbvar](https://github.com/ursillofederica/acpbvar).
+
+## The MATLAB Code of pandemic_priors
+
+[pandemic_priors](https://github.com/dcascaldi/pandemic_priors), by Danilo Cascaldi-Garcia,
+implements the pandemic priors of
+[Cascaldi-Garcia (2022)](https://doi.org/10.17016/ifdp.2022.1352), a Minnesota prior with time
+dummies for the pandemic period. Its folder
+[`Asymmetric Priors + Pandemic Priors`](https://github.com/dcascaldi/pandemic_priors/tree/main/Other_implementations/Asymmetric%20Priors%20%2B%20Pandemic%20Priors)
+adds the dummies to the asymmetric conjugate prior of Chan (2022). Its `utility` folder has
+copies of the functions of the replication package that `replications/chan2022_qe_acp/legacy`
+archives, and versions ending in `_pp` that include the dummies. The script
+`main_PP.m` estimates a monthly VAR with eight variables and 12 lags, with one dummy for each
+month from March to August 2020. It chooses the two shrinkage hyperparameters and a third, which
+scales the prior variance of the dummy coefficients, by maximizing the marginal likelihood.
 
 ## The MATLAB Library statespace-toolkit
 

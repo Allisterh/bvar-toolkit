@@ -1,13 +1,11 @@
 # Tutorials
 
-Each tutorial addresses one empirical question with the settings of a paper, on the data of its
-replication package, of *Bayesian Macroeconometrics* or of FRED-MD and FRED-QD, and summarizes
-what the paper contributes. A `build.m` in each folder regenerates every figure and number on the
-page, and a `your_data.m` runs the same analysis on other data.
+Each tutorial takes a question that arises in applied work with Bayesian VARs and answers it
+using real macroeconomic data. It explains the methods in the papers linked below and
+illustrates how the modeling choices affect the results.
 
-The paper column links to the published version. [`CITING.md`](../CITING.md) gives the full
-reference for each, with a working-paper copy where one is available, the replication package it
-came from, and a BibTeX entry.
+Each tutorial comes with two main MATLAB scripts. Run `build.m` to reproduce every number and
+figure on the page, or use `your_data.m` to apply the methods to your own data.
 
 | Tutorial | Code | Paper |
 |---|---|---|
@@ -17,6 +15,10 @@ came from, and a BibTeX entry.
 | [Does Modeling the Volatility Improve My Forecasts?](forecasting/) | `bvar.models.var_csv`, `bvar.models.var_sv`, `bvar.forecast.simulate` | [Carriero, Clark and Marcellino (2016)](https://doi.org/10.1080/07350015.2015.1040116); [Chan, Koop and Yu (2024)](https://doi.org/10.1080/07350015.2023.2252039) |
 | [Can I Use Many Sign Restrictions in My Large VAR?](sign_restrictions/) | `bvar.structural.sign_assign`, `bvar.structural.sign_restrict`, `bvar.priors.acp_opt_kappa` | [Chan, Matthes and Yu (2026)](https://doi.org/10.3982/QE2529); [Chan (2022)](https://doi.org/10.3982/QE1381) |
 | [How Do I Handle Missing and Mixed-Frequency Data in My VAR?](mixed_frequency/) | `bvar.models.mfvar_csv`, `bvar.samplers.missing_var`, `bvar.util.mm_constraint` | [Chan, Poon and Zhu (2023)](https://doi.org/10.1016/j.jeconom.2023.05.005); [Schorfheide and Song (2015)](https://doi.org/10.1080/07350015.2014.954707); [Chan (2020a)](https://doi.org/10.1080/07350015.2018.1451336) |
+
+If you use these methods in your research, please cite the relevant papers.
+[`CITING.md`](../CITING.md) provides full references, BibTeX entries and links to working
+papers and replication packages where available.
 
 The tutorials of this repository and of
 [statespace-toolkit](https://github.com/joshuaccchan/statespace-toolkit/tree/main/tutorials) are

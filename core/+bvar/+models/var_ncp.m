@@ -13,12 +13,12 @@
 %            over [1e-3, 10]
 %   'c3'   : prior variance of the intercepts, default 100
 %   'nsim' : number of draws, default 10000; 0 returns no draws
-%   'omit' : indices of rows of Y left out of the likelihood, such as the months of the pandemic;
-%            they still serve as lags of the rows after them, and the AR(4) fits for s2 use
-%            every row; default none
+%   'omit' : indices of rows of Y that play no part in estimation, such as the months of the
+%            pandemic; the likelihood drops each row whose value or any of whose p lags is an
+%            omitted row, and the AR(4) fits for s2 drop the same with four lags; default none
 %
 %   res.c1, res.lml : the shrinkage and the log marginal likelihood at it
-%   res.s2  : n x 1 residual variances of AR(4) fits (bvar.priors.resid_var_ar4)
+%   res.s2  : n x 1 residual variances of AR(4) fits (bvar.priors.resid_var_ar4_omit)
 %   res.VA, res.B0 : k x 1 prior variances and k x n prior means of the coefficients on
 %             x_t = (1, y_{t-1}', ..., y_{t-p}')', k = 1 + n*p
 %   res.A   : nsim x k*n coefficients, each row a k x n matrix A(:)'
@@ -68,14 +68,20 @@ if ~all(ismember(lev, 1:n)) || (~isempty(c1) && ~(isscalar(c1) && c1 > 0)) ...
     error('bvar:models:var_ncp:badOption', ['lev must index columns of Y, c1 and c3 must be ' ...
         'positive and nsim a nonnegative integer']);
 end
-if ~isempty(omit) && ~(isnumeric(omit) && all(ismember(omit(:), 1:T)) && numel(unique(omit)) < T)
-    error('bvar:models:var_ncp:badOption', 'omit must index rows of Y and leave some');
+if ~(isnumeric(omit) && all(ismember(omit(:), 1:T)))
+    error('bvar:models:var_ncp:badOption', 'omit must index rows of Y');
 end
+drop = unique(omit(:) + (0:max(p, 4)));
+if T - nnz(drop <= T) < 5
+    error('bvar:models:var_ncp:badOption', ['omit and the %d rows after each leave %d rows of ' ...
+        'Y; the likelihood and the AR(4) fits need at least 5'], max(p, 4), T - nnz(drop <= T));
+end
+drop = omit(:) + (0:p);
+keep = true(T, 1); keep(drop(drop <= T)) = false;
 
 [~, Z] = bvar.util.build_lags([Y0(end-p+1:end, :); Y], p);
 k = size(Z, 2);
-s2 = bvar.priors.resid_var_ar4(Y0, Y);
-keep = true(T, 1); keep(omit) = false;
+s2 = bvar.priors.resid_var_ar4_omit(Y0, Y, omit);
 Y = Y(keep, :); Z = Z(keep, :); T = size(Y, 1);
 if isempty(c1)
     [lc, f] = fminbnd(@(lc) -ncp_lml(Y, Z, p, lev, exp(lc), c3, s2), log(1e-3), log(10));

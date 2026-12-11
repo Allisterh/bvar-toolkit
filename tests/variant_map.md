@@ -98,7 +98,15 @@ reduced form of the two blocks). They were local functions of eight guides, whos
 numbers and figures they leave unchanged; `test_ncp` and `test_var_soe` pin them, bitwise and
 draw for draw, to frozen copies of those local functions. `bvar.models.var_ncp` (2026-11-22)
 contains the draw loop of guides/var_forecast for a VAR without blocks, and `test_var_ncp` pins
-it to that loop draw for draw. None of these is retrofitted into a legacy body:
+it to that loop draw for draw. `bvar.models.var_inw` (2026-12-11) contains the Gibbs
+sampler of guides/gibbs_sampler. It builds the Minnesota variances with
+`bvar.priors.vtheta`, which rounds differently from `bvar.priors.minn`, so `test_var_inw` pins
+it to that sampler draw for draw to 1e-12. The test also checks its prior mean and the rows that
+'omit' leaves out against the same chain in dense algebra. `bvar.priors.resid_var_ar4_omit`
+(2026-12-11) computes the AR(4) residual variances of `bvar.priors.resid_var_ar4` without the
+omitted rows and the four rows after each; `test_resid_var_ar4_omit` checks it against
+`resid_var_ar4` bitwise when nothing is omitted and against least squares otherwise. None of
+these is retrofitted into a legacy body:
 they exist for new code, and the legacy spellings they generalize stay as they are.
 
 Edits made during extraction, in full: provenance header prepended; function renamed where

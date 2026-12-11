@@ -1,7 +1,7 @@
 function test_var_ncp
 % bvar.models.var_ncp against the frozen draw loop of guides/var_forecast, draw for draw under one
 % seed; its prior mean, its choice of c1 and its log marginal likelihood against bvar.ml.ncp; the
-% rows that 'omit' leaves out of the likelihood; and the errors
+% rows that 'omit' leaves out; and the errors
 rng(20261122, 'twister');
 n = 3; R = 40; T = 80;
 A1 = [.5 .1 0; .1 .4 .1; .2 0 .6];
@@ -50,7 +50,7 @@ for p = [1 3 5]
         'var_ncp: nsim = 0 returns draws');
 end
 
-%% 3. rows left out of the likelihood, which remain lags of the rows after them
+%% 3. omitted rows, which leave the likelihood together with the p rows after each
 p = 2; k = 1 + n*p;
 Atrue = [.1*ones(1, n); A1'; zeros(n*(p-1), n)];
 Yfull = bvar.util.simulate_var(Atrue, Sigtrue, T + 4);
@@ -58,12 +58,13 @@ Y0 = Yfull(1:4, :); Y = Yfull(5:end, :);
 rng(5, 'twister'); r1 = bvar.models.var_ncp(Y0, Y, p, 'lev', lev, 'nsim', 3);
 rng(5, 'twister'); r2 = bvar.models.var_ncp(Y0, Y, p, 'lev', lev, 'omit', [], 'nsim', 3);
 assert(isequal(r1, r2), 'var_ncp: an empty omit changes the result');
-omit = [10 11 12 40];
+omit = [10 11 12 40 T-1];
 st = rng;
 res = bvar.models.var_ncp(Y0, Y, p, 'lev', lev, 'omit', omit, 'nsim', 7);
 [Ys, Zs] = bvar.util.build_lags([Y0(end-p+1:end, :); Y], p);
-keep = setdiff(1:T, omit);
-s2 = bvar.priors.resid_var_ar4(Y0, Y);
+keep = setdiff(1:T, [10:14 40:42 T-1 T]);
+s2 = bvar.priors.resid_var_ar4_omit(Y0, Y, omit);
+assert(isequal(res.s2, s2), 'var_ncp: s2 with omit differs');
 B0 = zeros(k, n); B0(1 + lev(1), lev(1)) = 1; B0(1 + lev(2), lev(2)) = 1;
 VA = @(c1) [100; kron(1./(1:p)'.^2, c1./s2)];
 lml = @(c1) bvar.ml.ncp(Ys(keep, :), Zs(keep, :), VA(c1), n + 2, diag(s2), B0);
@@ -92,7 +93,8 @@ expect_error('bvar:models:var_ncp:badOption', { ...
     @() bvar.models.var_ncp(Y0, Y, 2, 'c3', -1), 'c3 < 0';
     @() bvar.models.var_ncp(Y0, Y, 2, 'nsim', 2.5), 'a fractional nsim';
     @() bvar.models.var_ncp(Y0, Y, 2, 'omit', T + 1), 'omit outside the rows';
-    @() bvar.models.var_ncp(Y0, Y, 2, 'omit', 1:T), 'omit of every row'});
+    @() bvar.models.var_ncp(Y0, Y, 2, 'omit', 1:T), 'omit of every row';
+    @() bvar.models.var_ncp(Y0, Y, 2, 'omit', 1:5:T), 'omit leaving no rows'});
 fprintf('PASS test_var_ncp\n');
 end
 
